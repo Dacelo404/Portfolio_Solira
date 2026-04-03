@@ -1,0 +1,17 @@
+  #portfolioRoot { position: relative; width: 100%; height: 600px; overflow: hidden; border-radius: 12px; background: #0a0a12; font-family: sans-serif; }
+  #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #ui { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 28px; box-sizing: border-box; }
+  #topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  #topbar h1 { margin: 0; font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.08em; }
+  #topbar nav { display: flex; gap: 24px; }
+  #topbar nav a { color: rgba(255,255,255,0.45); font-size: 13px; text-decoration: none; cursor: pointer; }
+  #topbar nav a:hover { color: rgba(255,255,255,0.85); }
+  #grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; }
+  .card { border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); backdrop-filter: blur(8px); padding: 0; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+  .card:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.09); }
+  .card-img { flex: 1; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; min-height: 100px; }
+  .card-img svg { opacity: 0.18; }
+  .card-meta { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .card-meta p { margin: 0; font-size: 12px; }
+  .card-title { color: rgba(255,255,255,0.8); font-weight: 500; margin-bottom: 3px !important; }
+  .card-tag { color: rgba(255,255,255,0.35); }
