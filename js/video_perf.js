@@ -1,14 +1,23 @@
-// Grab all videos that have the 'hero-video' class (or any class you use for cards)
-const allVideos = document.querySelectorAll('video');
+const videos = document.querySelectorAll('.card-img video');
 
 const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.play(); // Play when visible
-        } else {
-            entry.target.pause(); // Pause when off-screen
-        }
-    });
-}, { threshold: 0.1 }); // Trigger when 10% of the video is visible
+  entries.forEach(entry => {
+    const video = entry.target;
+    if (entry.isIntersecting) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  });
+}, { threshold: 0.3 });
 
-allVideos.forEach(video => observer.observe(video));
+videos.forEach(video => {
+  video.pause();
+  observer.observe(video);
+
+  const card = video.closest('.card');
+  if (card) {
+    card.addEventListener('mouseenter', () => video.play().catch(() => {}));
+    card.addEventListener('mouseleave', () => video.pause());
+  }
+});

@@ -26,24 +26,19 @@ const STREAK_COUNT = 400;
 const streaks = [];
 
 function makeStreak() {
-    const angle = Math.random() * Math.PI * 2;
-    const r1 = 0.05 + Math.random() * 2.15;
-    const r2 = 2.5 + Math.random() * 5.0;
-    const tilt = (Math.random() - 0.5) * 0.3;
-
-    const x1 = Math.cos(angle) * r1;
-    const y1 = Math.sin(angle) * r1 + tilt * r1;
-    const x2 = Math.cos(angle) * r2;
-    const y2 = Math.sin(angle) * r2 + tilt * r2;
+    const x = (Math.random() - 0.5) * 12; // Spread across the width
+    const yStart = (Math.random() - 0.5) * 10;
+    const length = 0.5 + Math.random() * 2.0;
 
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([x1, y1, -2, x2, y2, -2], 3)); // Set further back
+    // Vertical line: x is the same for both points, y differs by length
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([x, yStart, -2, x, yStart + length, -2], 3));
 
     const isBlue = Math.random() < 0.35;
-    const brightness = 0.12 + Math.random() * 0.45;
+    const brightness = 0.1 + Math.random() * 0.7; // Dialed down for subtlety
     let color = isBlue 
-        ? new THREE.Color(0.05, 0.25 + Math.random() * 0.3, brightness + 0.3)
-        : new THREE.Color(brightness * 0.55, brightness * 0.62, brightness * 0.85);
+        ? new THREE.Color(0.1, 0.2, 0.5) 
+        : new THREE.Color(brightness, brightness, brightness + 0.1);
 
     const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 });
     const line = new THREE.Line(geo, mat);
@@ -51,10 +46,12 @@ function makeStreak() {
 
     return {
         line,
-        maxOpacity: 0.15 + Math.random() * (isBlue ? 0.55 : 0.3),
-        speed: 0.002 + Math.random() * 0.01,
+        x,
+        yStart,
+        length,
+        maxOpacity: 0.1 + Math.random() * 0.4, // Very subtle
+        speed: 0.001 + Math.random() * 0.004, // Slower movement
         life: Math.random(),
-        fadeIn: 0.15 + Math.random() * 0.2,
     };
 }
 
@@ -106,16 +103,20 @@ function animate() {
     requestAnimationFrame(animate);
     const time = Date.now() * 0.001;
 
-    // Update Streaks
     streaks.forEach(s => {
         s.life += s.speed;
         if (s.life > 1.0) s.life = 0;
-        
-        let op = s.life < s.fadeIn 
-            ? (s.life / s.fadeIn) * s.maxOpacity 
-            : s.life > 0.75 ? ((1.0 - s.life) / 0.25) * s.maxOpacity : s.maxOpacity;
-        
-        s.line.material.opacity = Math.max(0, op);
+
+        // Move the lines slowly downwards
+        const currentY = s.yStart - (s.life * 2);
+        const pos = s.line.geometry.attributes.position.array;
+        pos[1] = currentY;           // Point 1 Y
+        pos[4] = currentY + s.length; // Point 2 Y
+        s.line.geometry.attributes.position.needsUpdate = true;
+
+        // Simple Fade In/Out
+        let op = Math.sin(s.life * Math.PI) * s.maxOpacity;
+        s.line.material.opacity = op;
     });
 
     // Update Particles
